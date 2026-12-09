@@ -9,9 +9,50 @@
 PC installed with SCILAB. 
 
 # PROGRAM: 
+clc; clear; close;
+
+// Input specifications wp = input('Enter the pass band frequency (Radians) = '); ws = input('Enter the stop band frequency (Radians) = '); alphap = input('Enter the pass band attenuation (dB) = '); alphas = input('Enter the stop band attenuation (dB) = '); T = input('Enter the value of sampling time = ');
+
+// Pre-warping using Bilinear Transformation omegap = (2/T)*tan(wp/2); disp(omegap, 'omegap = ');
+
+omegas = (2/T)*tan(ws/2); disp(omegas, 'omegas = ');
+
+// Calculation of filter order N = log10(((10^(0.1alphas))-1)/((10^(0.1alphap))-1)) / (2*log10(omegas/omegap));
+
+disp(N, 'N = ');
+
+N = ceil(N); disp(N, 'Rounded value of N = ');
+
+// Calculation of cut-off frequency omegac = omegap / (((10^(0.1alphap))-1)^(1/(2N)));
+
+disp(omegac, 'omegac = ');
+
+// Normalized Analog LPF Transfer Function disp('Normalized Analog LPF Transfer Function H(S) = ');
+
+hs_Normalised = analpf(N, 'butt', [0,0], 1); disp(hs_Normalised);
+
+// Analog LPF Transfer Function disp('Analog LPF Transfer Function H(S) = ');
+
+hs = analpf(N, 'butt', [0,0], omegac); disp(hs);
+
+// Bilinear Transformation z = poly(0, 'z');
+
+Hz = horner(hs, (2/T)*((z-1)/(z+1)));
+
+disp('Digital LPF Transfer Function H(Z) = '); disp(Hz);
+
+// Frequency Response HW = frmag(Hz, 512);
+
+// Plot Frequency Response w = 0:%pi/511:%pi;
+
+plot(w/%pi, abs(HW));
+
+xlabel('Normalized Digital Frequency (w)'); ylabel('Magnitude'); title('Frequency Response of Butterworth IIR LPF');
 
 
 # OUTPUT: 
+<img width="1430" height="1600" alt="image" src="https://github.com/user-attachments/assets/10150001-f873-4f48-8461-b8a913cef83f" />
+
 
 
 # RESULT: 
